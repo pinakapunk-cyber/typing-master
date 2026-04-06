@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinaka Typing Master Pro - Challenge Mode</title>
+    <style>
+        :root { --primary: #001f3f; --accent: #28a745; --danger: #ff0000; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 300px; background: var(--primary); color: white; display: flex; flex-direction: column; padding: 15px; overflow-y: auto; border-right: 5px solid #111; }
+        .sidebar h2 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 10px; font-size: 22px; text-align: center; }
+        .nav-group { margin-bottom: 25px; }
+        .nav-group h3 { font-size: 13px; text-transform: uppercase; color: #aaa; margin-bottom: 8px; border-left: 3px solid var(--accent); padding-left: 8px; }
+        .level-btn { width: 100%; padding: 12px; margin-bottom: 5px; background: #003366; border: none; color: white; text-align: left; cursor: pointer; border-radius: 5px; font-size: 13px; transition: 0.2s; }
+        .level-btn:hover, .level-btn.active { background: var(--accent); }
+
+        /* Timer Select in Sidebar */
+        .timer-config { margin-top: 10px; background: #00264d; padding: 10px; border-radius: 5px; }
+        .timer-config label { font-size: 11px; color: #ccc; display: block; margin-bottom: 5px; }
+        .timer-config select { width: 100%; padding: 8px; border-radius: 4px; border: none; font-size: 14px; margin-bottom: 10px; }
+
+        /* Main Display */
+        .main-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; }
+        .card { width: 100%; max-width: 900px; background: white; border: 3px solid #1a1a1a; border-radius: 12px; padding: 25px; box-shadow: 15px 15px 0px #222; text-align: center; }
+        
+        .stats-bar { display: flex; justify-content: space-around; margin-bottom: 15px; }
+        .stat-box { border: 2px solid #1a1a1a; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 18px; min-width: 130px; background: #fff; }
+        
+        .text-box { border: 3px solid #1a1a1a; padding: 25px; border-radius: 15px; font-size: 24px; text-align: left; line-height: 1.8; height: 350px; overflow-y: auto; background: #fafafa; margin-bottom: 20px; user-select: none; }
+        .text-box span { color: #bbb; position: relative; }
+        .current { background: #d1e7ff; color: #000 !important; border-radius: 3px; }
+        .correct { color: var(--accent) !important; }
+        .wrong { color: var(--danger) !important; background: #ffdce0 !important; }
+
+        .btn-submit { background: var(--accent); color: white; border: none; padding: 15px 50px; font-size: 20px; border-radius: 10px; cursor: pointer; display: none; box-shadow: 4px 4px 0px #155724; }
+
+        /* Image-style Result Overlay */
+        #res-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .res-popup { background: white; padding: 40px; border-radius: 20px; text-align: center; width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .res-popup h2 { font-size: 26px; color: #001f3f; margin-bottom: 5px; font-weight: bold; }
+        .grade-text { font-size: 32px; color: #ff4d4d; font-weight: bold; margin: 15px 0; }
+        .res-stats-line { font-size: 20px; margin: 5px 0; color: #333; }
+        .btn-restart { background: #28a745; color: white; border: none; padding: 15px 0; font-size: 22px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 25px; }
+        
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: white; padding: 50px; border: 4px solid #1a1a1a; border-radius: 15px; text-align: center; box-shadow: 15px 15px 0px #222; }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h1 style="color:var(--accent)">PINAKA TYPING MASTER PRO</h1>
+        <input type="text" id="user-name" placeholder="Enter Your Name" style="padding:12px; font-size:18px; width:250px; border:2px solid #1a1a1a; border-radius:8px; margin-bottom:20px;"> <br>
+        <button onclick="startApp()" style="background:var(--primary); color:white; padding:12px 40px; border:none; border-radius:8px; cursor:pointer; font-size:18px;">Begin Training</button>
+    </div>
+</div>
+
+<div class="sidebar">
+    <h2>PINAKA MASTER</h2>
+    
+    <div class="nav-group">
+        <h3>CHALLENGE MODE</h3>
+        <div class="timer-config">
+            <label>Set Time (1-45 Min):</label>
+            <select id="challenge-timer"></select>
+            <button class="level-btn" style="text-align:center; background:var(--accent);" onclick="loadChallenge()">START CHALLENGE</button>
+        </div>
+    </div>
+
+    <div class="nav-group" id="lessons-nav"><h3>Beginner (1-15)</h3></div>
+    <div class="nav-group" id="special-nav"><h3>Symbols & Mix</h3></div>
+    <div class="nav-group" id="pro-nav"><h3>Pro Practice (8 Pages)</h3></div>
+    <div class="nav-group"><h3>Special Drills</h3>
+        <button class="level-btn" onclick="loadFoxDrill()">100x Fox Drill</button>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2 id="lesson-title" style="margin-top:0; color:#444;">Select a Lesson</h2>
+        <div class="stats-bar">
+            <div class="stat-box" id="time-display" style="color:blue;">Time: 00:00</div>
+            <div class="stat-box" id="wpm-display" style="color:red;">0 WPM</div>
+            <div class="stat-box" id="acc-display" style="color:red;">100% ACC</div>
+        </div>
+        <div class="text-box" id="text-display">Welcome to Pinaka Master. Please select a lesson from the sidebar to begin your professional practice.</div>
+        <button class="btn-submit" id="submit-btn" onclick="finalizeTest()">SUBMIT TEST</button>
+    </div>
+</div>
+
+<!-- Updated Result Popup -->
+<div id="res-overlay">
+    <div class="res-popup">
+        <h2>FINAL RESULT</h2>
+        <div id="res-grade" class="grade-text">Need To Practice More.</div>
+        <div class="res-stats-line">Name: <b id="res-name-val">Pankaj</b></div>
+        <div class="res-stats-line">Speed: <b id="res-wpm-val">0 WPM</b> | Accuracy: <b id="res-acc-val">0%</b></div>
+        <div class="res-stats-line">Total Errors: <b id="res-error-val">0</b></div>
+        <button class="btn-restart" onclick="location.reload()">Restart New Test</button>
+    </div>
+</div>
+
+<script>
+    // Paragraph pool for Challenge Mode (200 variations)
+    const sentences = [
+        "The sun rises in the east and sets in the west.", "Success is the result of preparation and effort.",
+        "Typing fast is a skill that takes time to master.", "Always keep your back straight while sitting.",
+        "Accuracy is more important than speed in the beginning.", "Believe in yourself and you can achieve anything.",
+        "The internet has changed how we live our lives.", "Learning to code is like learning a new language.",
+        "Consistency is the key to massive improvement.", "Stay humble and work hard in total silence.",
+        "Time is the most valuable resource we have.", "Nature is the best healer for a stressed mind.",
+        "A small mistake can lead to a big lesson.", "Reading books opens up a whole new world.",
+        "Health is wealth, so take care of your body.", "Information is power in this digital age."
+    ];
+    
+    let challengeParagraphs = [];
+    for(let i=0; i<200; i++) {
+        let p = [];
+        for(let j=0; j<8; j++) p.push(sentences[Math.floor(Math.random()*sentences.length)]);
+        challengeParagraphs.push(p.join(" "));
+    }
+
+    const bBases = [
+        "ff jj ff jj ff jj fj fj fjf jfj", "dd kk dd kk dd kk dk dk dkd kdk", "ss ll ss ll ss ll sl sl sls lsl",
+        "aa ;; aa ;; aa ;; a; a; a;a ;a;", "asdf jkl; asdf jkl; asdf jkl;", "ee ii ee ii ee ii ei ei eie iei",
+        "rr uu rr uu rr uu ru ru rur uru", "tt yy tt yy tt yy ty ty tyt yty", "gg hh gg hh gg hh gh gh ghg hgh",
+        "vv mm vv mm vv mm vm vm vmv mvm", "cc ,, cc ,, cc ,, c, c, c,c ,c,", "xx .. xx .. xx .. x. x. x.x .x.",
+        "zz // zz // zz // z/ z/ z/z /z/", "bb nn bb nn bb nn bn bn bnb nbn", "qwerty uiop asdfgh jkl; zxcvbnm"
+    ];
+
+    const sBases = [
+        "f/ j? f, j. f; j: f' j\" f[ j] f{ j} f/ j? f, j. f; j: f' j\" f[ j] f{ j}",
+        "1! 2@ 3# 4$ 5% 6^ 7& 8* 9( 0) -_ =+ 1! 2@ 3# 4$ 5% 6^ 7& 8* 9( 0) -_ =+",
+        "Can you type? Yes, I can. / How much? $50.00 / (Code) {Mix} [Symbol] @Pinaka."
+    ];
+
+    let charIndex = 0, mistakes = 0, startTime, timerActive = false, activeText = "", currentWpm = 0, currentAcc = 0;
+    let timeRemaining = 0, isChallenge = false, countdownInterval;
+
+    function startApp() {
+        if(!document.getElementById('user-name').value) return alert("Enter Name");
+        document.getElementById('login-overlay').style.display = 'none';
+        generateMenu();
+        populateTimer();
+    }
+
+    function populateTimer() {
+        const sel = document.getElementById('challenge-timer');
+        for(let i=1; i<=45; i++) {
+            let opt = document.createElement('option');
+            opt.value = i * 60;
+            opt.innerText = i + " Minutes";
+            sel.appendChild(opt);
+        }
+    }
+
+    function generateMenu() {
+        const bNav = document.getElementById('lessons-nav');
+        bBases.forEach((b, i) => {
+            let fullText = (b + " ").repeat(25).trim();
+            bNav.innerHTML += `<button class="level-btn" onclick="loadText('${fullText}', 'Lesson ${i+1}')">Lesson ${i+1}</button>`;
+        });
+
+        const sNav = document.getElementById('special-nav');
+        sBases.forEach((b, i) => {
+            let fullText = (b + " ").repeat(20).trim();
+            sNav.innerHTML += `<button class="level-btn" onclick="loadText('${fullText}', 'Special Drill ${i+1}')">Symbol Drill ${i+1}</button>`;
+        });
+
+        const pNav = document.getElementById('pro-nav');
+        for(let i=1; i<=8; i++) {
+            pNav.innerHTML += `<button class="level-btn" onclick="loadPro(${i})">Pro Page ${i}</button>`;
+        }
+    }
+
+    function loadText(text, title) {
+        resetTest();
+        isChallenge = false;
+        activeText = text;
+        document.getElementById('lesson-title').innerText = title;
+        renderText();
+        window.addEventListener('keydown', handleKey);
+    }
+
+    function loadPro(num) {
+        resetTest();
+        isChallenge = false;
+        let mix = "";
+        for(let i=0; i<150; i++) mix += sentences[Math.floor(Math.random()*sentences.length)] + " ";
+        activeText = mix.trim();
+        document.getElementById('lesson-title').innerText = `Pro Level ${num}`;
+        renderText();
+        window.addEventListener('keydown', handleKey);
+    }
+
+    function loadChallenge() {
+        resetTest();
+        isChallenge = true;
+        timeRemaining = document.getElementById('challenge-timer').value;
+        activeText = challengeParagraphs[Math.floor(Math.random() * challengeParagraphs.length)];
+        document.getElementById('lesson-title').innerText = "CHALLENGE MODE";
+        renderText();
+        updateTimerDisplay();
+        window.addEventListener('keydown', handleKey);
+    }
+
+    function loadFoxDrill() {
+        resetTest();
+        isChallenge = false;
+        activeText = ("The quick brown fox jumps over the lazy dog. ").repeat(100).trim();
+        document.getElementById('lesson-title').innerText = "100x Fox Drill";
+        renderText();
+        window.addEventListener('keydown', handleKey);
+    }
+
+    function renderText() {
+        const display = document.getElementById('text-display');
+        display.innerHTML = activeText.split('').map(char => `<span>${char}</span>`).join('');
+        display.querySelectorAll('span')[0].classList.add('current');
+    }
+
+    function handleKey(e) {
+        if(e.key === " " || e.key === "Backspace") e.preventDefault();
+        if(e.key === "Backspace" || e.key.length !== 1) return;
+
+        if(!timerActive) { 
+            startTime = new Date(); 
+            timerActive = true; 
+            if(isChallenge) startCountdown(); else runNormalTimer(); 
+        }
+
+        const spans = document.getElementById('text-display').querySelectorAll('span');
+        if(charIndex >= spans.length) return;
+
+        if(e.key === spans[charIndex].innerText) {
+            spans[charIndex].className = 'correct';
+            charIndex++;
+            if(charIndex < spans.length) {
+                spans[charIndex].classList.add('current');
+                spans[charIndex].scrollIntoView({block: "center", behavior: "smooth"});
+            } else { finalizeTest(); }
+        } else {
+            spans[charIndex].className = 'wrong current';
+            mistakes++;
+        }
+        updateStats();
+        if(charIndex > 20) document.getElementById('submit-btn').style.display = 'inline-block';
+    }
+
+    function startCountdown() {
+        countdownInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if(timeRemaining <= 0) { clearInterval(countdownInterval); finalizeTest(); }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        let m = Math.floor(timeRemaining / 60).toString().padStart(2,'0');
+        let s = (timeRemaining % 60).toString().padStart(2,'0');
+        document.getElementById('time-display').innerText = `Time: ${m}:${s}`;
+    }
+
+    function runNormalTimer() {
+        setInterval(() => {
+            if(timerActive && !isChallenge) {
+                let diff = Math.floor((new Date() - startTime) / 1000);
+                let m = Math.floor(diff/60).toString().padStart(2,'0');
+                let s = (diff%60).toString().padStart(2,'0');
+                document.getElementById('time-display').innerText = `Time: ${m}:${s}`;
+            }
+        }, 1000);
+    }
+
+    function updateStats() {
+        let elapsed = (new Date() - startTime) / 60000;
+        currentWpm = Math.round((charIndex/5) / elapsed) || 0;
+        let total = charIndex + mistakes;
+        currentAcc = Math.round((charIndex / total) * 100) || 100;
+        document.getElementById('wpm-display').innerText = `${currentWpm} WPM`;
+        document.getElementById('acc-display').innerText = `${currentAcc}% ACC`;
+    }
+
+    function resetTest() {
+        clearInterval(countdownInterval);
+        charIndex = 0; mistakes = 0; timerActive = false;
+        document.getElementById('submit-btn').style.display = 'none';
+        document.getElementById('time-display').innerText = "Time: 00:00";
+        document.getElementById('wpm-display').innerText = "0 WPM";
+        document.getElementById('acc-display').innerText = "100% ACC";
+        window.removeEventListener('keydown', handleKey);
+    }
+
+    function finalizeTest() {
+        timerActive = false;
+        clearInterval(countdownInterval);
+        const overlay = document.getElementById('res-overlay');
+        overlay.style.display = 'flex';
+        
+        let name = document.getElementById('user-name').value;
+        document.getElementById('res-name-val').innerText = name;
+        document.getElementById('res-wpm-val').innerText = currentWpm + " WPM";
+        document.getElementById('res-acc-val').innerText = currentAcc + "%";
+        document.getElementById('res-error-val').innerText = mistakes;
+
+        let grade = document.getElementById('res-grade');
+        if(currentWpm >= 50 && currentAcc >= 90) grade.innerText = "Genius! Perfect Speed.";
+        else if(currentWpm >= 30) grade.innerText = "Good Job! Keep It Up.";
+        else grade.innerText = "Need To Practice More.";
+    }
+</script>
+</body>
+</html>
